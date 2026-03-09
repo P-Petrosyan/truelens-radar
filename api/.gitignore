@@ -1,8 +1,13 @@
 *.log
 .DS_Store
+Thumbs.db
+
+# Environment files
 .env
 .env.backup
 .env.production
+
+# IDE / local tooling
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -11,14 +16,27 @@
 /.phpunit.cache
 /.vscode
 /.zed
+
+# Credentials / auth files
 /auth.json
+
+# Dependencies
 /node_modules
+/vendor
+
+# Build artifacts
 /public/build
 /public/hot
 /public/storage
+
+# Laravel runtime keys / logs
 /storage/*.key
 /storage/pail
-/vendor
+
+# Uploaded media/runtime-generated files
+/storage/app/videos
+/storage/app/thumbnails
+/storage/app/tmp
+
 Homestead.json
 Homestead.yaml
-Thumbs.db

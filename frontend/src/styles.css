@@ -779,3 +779,40 @@ body {
   padding: 0.45rem 0.8rem;
   cursor: pointer;
 }
+
+.top-bar-link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: #1d4ed8;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.upload-map-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.9rem;
+  box-shadow: 0 8px 24px rgba(20, 33, 61, 0.08);
+}
+
+.upload-map-section h2 {
+  margin: 0;
+}
+
+.upload-map-shell {
+  margin-top: 0.55rem;
+  height: 45vh;
+  min-height: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.upload-map-canvas {
+  height: 100%;
+  width: 100%;
+}

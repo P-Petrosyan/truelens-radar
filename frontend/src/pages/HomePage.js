@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Login from '../components/Auth/Login';
 import Logout from '../components/Auth/Logout';
 import Register from '../components/Auth/Register';
@@ -6,7 +7,6 @@ import EventModal from '../components/EventModal';
 import Filters from '../components/Filters';
 import Map from '../components/Map';
 import SidebarFeed from '../components/SidebarFeed';
-import VideoUpload from '../components/VideoUpload';
 import {
   clearAuthSession,
   getAuthSession,
@@ -61,7 +61,6 @@ export default function HomePage() {
   const [bounds, setBounds] = useState(DEFAULT_BOUNDS);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
-  const [uploadOpen, setUploadOpen] = useState(false);
 
   const [authSession, setAuthSessionState] = useState(() => getAuthSession());
 
@@ -82,7 +81,6 @@ export default function HomePage() {
       setAuthSession(session);
       setAuthSessionState(session);
       closeAuthModal();
-      setUploadOpen(true);
     },
     [closeAuthModal],
   );
@@ -90,7 +88,6 @@ export default function HomePage() {
   const handleLoggedOut = useCallback(() => {
     clearAuthSession();
     setAuthSessionState(null);
-    setUploadOpen(false);
   }, []);
 
   const updateEventState = useCallback((nextEvents, categoryId) => {
@@ -126,12 +123,11 @@ export default function HomePage() {
       const sorted = sortByCreatedAtDesc(liveEvents);
       setLatestEvents(sorted);
 
-      // Future websocket integration: replace polling with push updates from live event channels.
       if (viewMode === 'live') {
         updateEventState(sorted, filters.category);
       }
     } catch {
-      // Ignore live refresh errors to keep map interactions responsive.
+      // keep map interactions responsive
     }
   }, [filters.category, updateEventState, viewMode]);
 
@@ -177,22 +173,19 @@ export default function HomePage() {
     setEvents(applyCategoryFilter(rawEvents, filters.category));
   }, [filters.category, rawEvents, viewMode]);
 
-  const handleViewportChange = useCallback(
-    (nextBounds) => {
-      setBounds((prev) => {
-        const epsilon = 0.00001;
-        const changed =
-          Math.abs(prev.minLat - nextBounds.minLat) > epsilon ||
-          Math.abs(prev.maxLat - nextBounds.maxLat) > epsilon ||
-          Math.abs(prev.minLng - nextBounds.minLng) > epsilon ||
-          Math.abs(prev.maxLng - nextBounds.maxLng) > epsilon ||
-          prev.zoom !== nextBounds.zoom;
+  const handleViewportChange = useCallback((nextBounds) => {
+    setBounds((prev) => {
+      const epsilon = 0.00001;
+      const changed =
+        Math.abs(prev.minLat - nextBounds.minLat) > epsilon ||
+        Math.abs(prev.maxLat - nextBounds.maxLat) > epsilon ||
+        Math.abs(prev.minLng - nextBounds.minLng) > epsilon ||
+        Math.abs(prev.maxLng - nextBounds.maxLng) > epsilon ||
+        prev.zoom !== nextBounds.zoom;
 
-        return changed ? nextBounds : prev;
-      });
-    },
-    [],
-  );
+      return changed ? nextBounds : prev;
+    });
+  }, []);
 
   const handleCitySearch = useCallback(async () => {
     if (!filters.city.trim()) {
@@ -247,34 +240,6 @@ export default function HomePage() {
     });
   }, [filters.liveMinutes, filters.liveOnlyRecent, loadLiveEvents]);
 
-  const handleUploadPreviewRadius = useCallback(
-    async (point, radiusKm) => {
-      setLoading(true);
-      setError('');
-
-      try {
-        const nearbyEvents = await getNearbyEvents(point.lat, point.lng, radiusKm, {
-          zoom: bounds.zoom,
-          includeClusterKey: true,
-        });
-
-        updateEventState(nearbyEvents, filters.category);
-        setViewMode('near');
-      } catch (requestError) {
-        setError(requestError.message || 'Failed to preview nearby events.');
-      } finally {
-        setLoading(false);
-      }
-    },
-    [bounds.zoom, filters.category, updateEventState],
-  );
-
-  const handleUploadSuccess = useCallback(async () => {
-    await loadMapEvents(bounds, filters.category);
-    await loadLiveEvents();
-    setViewMode('map');
-  }, [bounds, filters.category, loadLiveEvents, loadMapEvents]);
-
   const handlePreviewVoteUpdate = useCallback((eventId, counts) => {
     const applyVoteCounts = (collection) =>
       collection.map((eventItem) => {
@@ -321,9 +286,9 @@ export default function HomePage() {
             {user ? (
               <>
                 <span className="user-pill">@{user.username}</span>
-                <button type="button" onClick={() => setUploadOpen((value) => !value)}>
-                  {uploadOpen ? 'Hide Upload' : 'Upload Video'}
-                </button>
+                <Link to="/upload" className="top-bar-link-button">
+                  Upload Video
+                </Link>
                 <Logout onLoggedOut={handleLoggedOut} />
               </>
             ) : (
@@ -334,26 +299,14 @@ export default function HomePage() {
                 <button type="button" onClick={() => openAuthModal('register')}>
                   Register
                 </button>
-                <button type="button" onClick={() => openAuthModal('login')}>
+                <Link to="/upload" className="top-bar-link-button">
                   Upload Video
-                </button>
+                </Link>
               </>
             )}
           </div>
         </div>
       </header>
-
-      {uploadOpen && (
-        <VideoUpload
-          user={user}
-          authToken={authToken}
-          selectedPoint={selectedPoint}
-          defaultCategory={filters.category || '1'}
-          onRequireAuth={openAuthModal}
-          onUploadSuccess={handleUploadSuccess}
-          onPreviewRadius={handleUploadPreviewRadius}
-        />
-      )}
 
       <Filters
         filters={filters}

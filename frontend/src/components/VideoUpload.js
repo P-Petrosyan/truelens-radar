@@ -293,22 +293,23 @@ export default function VideoUpload({
           </div>
         </div>
 
-        <div className="radius-preview-row">
-          <label htmlFor="upload-radius">Radius preview: {form.mapRadiusKm} km</label>
-          <input
-            id="upload-radius"
-            type="range"
-            min="1"
-            max="250"
-            value={form.mapRadiusKm}
-            onChange={(event) => update('mapRadiusKm', Number(event.target.value))}
-          />
-          <button type="button" onClick={handlePreviewRadius}>
-            Preview nearby events
-          </button>
-        </div>
+        {typeof onPreviewRadius === 'function' && (
+          <div className="radius-preview-row">
+            <label htmlFor="upload-radius">Radius preview: {form.mapRadiusKm} km</label>
+            <input
+              id="upload-radius"
+              type="range"
+              min="1"
+              max="250"
+              value={form.mapRadiusKm}
+              onChange={(event) => update('mapRadiusKm', Number(event.target.value))}
+            />
+            <button type="button" onClick={handlePreviewRadius}>
+              Preview nearby events
+            </button>
+          </div>
+        )}
 
-        {/* Future: add drag-and-drop upload, automatic thumbnail preview, and resumable chunks. */}
         {uploading && (
           <div className="upload-progress">
             <div className="upload-progress-bar" style={{ width: `${progress}%` }} />

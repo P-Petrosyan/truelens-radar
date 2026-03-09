@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage';
 import PrivacyPage from './pages/PrivacyPage';
 import SafetyResponsibilityPage from './pages/SafetyResponsibilityPage';
 import TermsPage from './pages/TermsPage';
+import UploadPage from './pages/UploadPage';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           </>
         }
       />
+      <Route path="/upload" element={<UploadPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
