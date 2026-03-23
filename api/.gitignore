@@ -36,7 +36,10 @@ Thumbs.db
 # Uploaded media/runtime-generated files
 /storage/app/videos
 /storage/app/thumbnails
-/storage/app/tmp
+/storage/app/private/tmp
+
+# Optional artifacts
+/coverage
 
 Homestead.json
 Homestead.yaml
